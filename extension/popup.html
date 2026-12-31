@@ -1,9 +1,112 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>千川空烧监控助手</title><link rel="stylesheet" href="popup.css"></head><body><main>
-<header><span class="badge">本机 · 只读</span><h1>千川空烧监控助手</h1><p>只提醒，不操作广告。</p><p class="credit">作者 Jasonchoi0316 · 仅限个人非商业使用</p><p class="credit">商用授权或升级咨询，微信号：qiao316</p></header>
-<section class="status"><div><strong id="state">未开启</strong><p id="hint">开启后从当前数据开始计时。</p></div><button id="toggle" type="button">开启监测</button></section>
-<section class="settings"><h2>空烧提醒条件</h2><label>连续观察时间 <span><input type="number" id="minutes" min="1" max="180" step="1"> 分钟</span></label><label>新增消耗至少 <span>¥ <input type="number" id="amount" min="0.01" max="100000" step="0.01"></span></label><p>观察期间成交数必须始终为 0；任何缺数、表格识别失败、页面切换、数据倒退或超时均不触发预警。</p><button id="save" type="button" class="secondary">保存条件</button></section>
-<section class="tools"><button id="demo" type="button" class="secondary">模拟一条提醒</button><button id="reset" type="button" class="secondary">清空并重新计时</button></section>
-<p id="notice" role="status" aria-live="polite"></p>
-<details><summary>使用与限制</summary><p>打开已登录的千川页面，选择显示计划/素材 ID（可位于名称单元格）、消耗和成交订单数的表格。本扩展不会登录、读取网络接口、自动翻页或点击投放。未知店铺、不可识别表格或数据缺失时不会提醒。后台标签页可能被浏览器限制计时，不能替代人工值守。</p></details>
-</main><script src="engine.js"></script><script src="popup.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>千川空烧监控助手（哨兵）</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="tour.js" defer></script>
+  <script src="popup-entry.js" defer></script>
+</head>
+<body data-standalone>
+<aside id="standaloneWarning" aria-labelledby="standaloneTitle">
+  <h1 id="standaloneTitle">请从 Chrome 扩展程序打开</h1>
+  <p>请勿直接双击打开此文件。请按教程通过 Chrome 浏览器的<strong>扩展程序 → 加载未压缩的扩展程序</strong>加载整个插件文件夹。</p>
+</aside>
+<header><img src="icons/icon48.png" alt="" width="28" height="28"><h1>千川空烧监控助手</h1><span id="pluginVersion" class="version"></span></header>
+<nav class="tabs" aria-label="主导航"><button type="button" data-panel="monitor" aria-pressed="true">监控</button><button type="button" data-panel="logs" aria-pressed="false">报警日志 <span id="alarmCount" class="alarm-count" hidden></span></button><button type="button" data-panel="rules" aria-pressed="false">规则</button><button type="button" data-panel="notifications" aria-pressed="false">通知</button></nav>
+<p id="message" role="status"></p>
+<main>
+  <div id="monitor">
+    <section class="lock">
+      <div><strong id="lockStatus">已暂停</strong><p id="refreshStatus"></p></div>
+      <button id="toggleLock" class="primary" type="button" disabled>开启挂机</button>
+    </section>
+    <section id="guide" hidden>
+      <div class="section-head"><h2>上手引导</h2><button id="closeGuide" type="button" aria-label="关闭引导">×</button></div>
+      <div id="guideSteps"></div>
+    </section>
+    <section>
+      <div class="section-head"><h2>轮巡队列</h2><div class="actions">
+        <button id="tourNext" type="button" disabled>立即巡检</button>
+        <button id="tourAdd" type="button" disabled>绑定当前页</button>
+      </div></div>
+      <p id="tourFeedback" role="status" hidden></p>
+      <p id="windowWarning" class="offline" hidden>挂机窗口已最小化，扫描可能降频。</p>
+      <ul id="tourQueue"></ul>
+      <p id="scanSummary" hidden></p>
+    </section>
 
+    <section id="totals" aria-label="今日空烧汇总"></section>
+    <button id="copyDiagnostic" type="button">复制诊断摘要</button>
+  </div>
+  <div id="logs" hidden>
+    <section>
+      <div class="section-head">
+        <div class="record-tabs" role="group" aria-label="记录类型">
+          <button id="showAlerts" type="button" aria-pressed="true">今日报警</button>
+          <button id="showOperations" type="button" aria-pressed="false">操作日志</button>
+        </div>
+        <div class="actions"><select id="exportFormat" aria-label="导出格式"><option value="csv">CSV</option><option value="txt">TXT</option></select><button id="exportRecords" type="button">导出</button></div>
+      </div>
+      <div id="records">
+        <div id="alertRecords"><div id="activeAlerts"></div><details id="mutedSection"><summary>已静音计划</summary><div id="mutedAlerts"></div></details></div>
+        <div id="operationLogs" hidden></div>
+      </div>
+    </section>
+  </div>
+  <form id="config" novalidate>
+    <section id="rules" hidden>
+      <div class="material-rule">
+        <h2><label><input name="materialAlertEnabled" type="checkbox"> 单素材排雷（仅提醒，保主图）</label></h2>
+        <div class="grid">
+          <label>自动/副图空烧(元)<input name="materialAutoBurnThreshold" type="number" min="0.01" step="any" required placeholder="0表示仅判0单"></label>
+          <label>其他副图空烧(元)<input name="materialGeneralBurnThreshold" type="number" min="0.01" step="any" required placeholder="0表示仅判0单"></label>
+          <label>低效起判(元)<input name="materialAutoLowRoiMinCost" type="number" min="0.01" step="any" required placeholder="0表示仅判0单"></label>
+          <label>低效ROI低于<input name="materialAutoLowRoiFloor" type="number" min="0" step="any" required placeholder="0表示仅判0单"></label>
+        </div>
+        <p>仅提醒；打开素材 → 图片后，仅供你核对，不更改素材。</p>
+      </div>
+      <div class="burn-rule">
+        <h2>纯 0 单空烧兜底</h2>
+        <div class="grid">
+          <div class="field"><div class="field-title"><label for="longBurnThreshold">首次提醒(元)</label><button class="help" type="button" aria-label="不出单累计花满该金额时首次报警" data-tip="不出单累计花满该金额时首次报警">?</button></div><input id="longBurnThreshold" name="longBurnThreshold" type="number" min=".01" step="any" required></div>
+          <div class="field"><div class="field-title"><label for="longBurnStep">追催间隔(元)</label><button class="help" type="button" aria-label="首次报警后，每多烧该金额再提醒一次。填 0 按冷却时间提醒。" data-tip="首次报警后，每多烧该金额再提醒一次。填 0 按冷却时间提醒。">?</button></div><input id="longBurnStep" name="longBurnStep" type="number" min="0" step="any" required></div>
+          <div class="field"><div class="field-title"><label for="shortBurnWindowMin">急烧时间(分)</label><button class="help" type="button" aria-label="短时间内快速消耗的统计窗口" data-tip="短时间内快速消耗的统计窗口">?</button></div><input id="shortBurnWindowMin" name="shortBurnWindowMin" type="number" min="3" max="30" required></div>
+          <div class="field"><div class="field-title"><label for="shortBurnThreshold">急烧金额(元)</label><button class="help" type="button" aria-label="在设定分钟内不出单且花满该金额立刻报警" data-tip="在设定分钟内不出单且花满该金额立刻报警">?</button></div><input id="shortBurnThreshold" name="shortBurnThreshold" type="number" min=".01" step="any" required></div>
+        </div>
+        <div class="checks">
+          <label><input name="longBurnEnabled" type="checkbox"> 长线空烧</label>
+          <label><input name="shortBurnEnabled" type="checkbox"> 短时急烧</label>
+          <label><input name="anomalyAlertEnabled" type="checkbox"> 页面异常</label>
+        </div>
+      </div>
+      <label class="whitelist-rule"><span class="field-title">白名单 <button class="help" type="button" aria-label="每行一条。计划 ID 精确匹配，货号和关键词匹配计划名称。匹配后在本地日志标记，仍由本人判断。" data-tip="每行一条。计划 ID 精确匹配，货号和关键词匹配计划名称。匹配后在本地日志标记，仍由本人判断。">?</button></span><textarea name="whitelist" rows="3" placeholder="每行填写一个货号、关键词或计划 ID"></textarea></label>
+      <div class="burn-rule"><h2><label><input name="multiDayBurnEnabled" type="checkbox"> 跨日空烧观察（默认关闭）</label></h2>
+      <div class="grid"><label>累计提醒(元)<input name="multiDayBurnThreshold" type="number" min=".01" step="any" required></label>
+      <label>追加提醒(元)<input name="multiDayBurnStep" type="number" min="0" step="any" required></label>
+      <label>已观测天数<input name="multiDayMinDays" type="number" min="2" max="365" required></label></div>
+      <p>仅累计已观测日，不回填缺失日，不据此改变投放。</p></div>
+      <details id="advanced"><summary>高级设置</summary><div class="grid">
+        <label>素材追催(元)<input name="materialBurnStep" type="number" min="0" step="any" required></label>
+        <label>素材冷却(分)<input name="materialCooldownMin" type="number" min="1" max="1440" required></label>
+        <div class="field"><div class="field-title"><label for="maxScanPages">翻页上限</label><button class="help" type="button" aria-label="单站每轮最多扫描的页数，0 表示不限" data-tip="单站每轮最多扫描的页数，0 表示不限">?</button></div><input id="maxScanPages" name="maxScanPages" type="number" min="0" max="30" required></div>
+        <div class="field"><div class="field-title"><label for="tourRestMinSec">最短休眠(秒)</label><button class="help" type="button" aria-label="两站之间最少等待秒数" data-tip="两站之间最少等待秒数">?</button></div><input id="tourRestMinSec" name="tourRestMinSec" type="number" min="40" max="86400" required></div>
+        <div class="field"><div class="field-title"><label for="tourRestMaxSec">最长休眠(秒)</label><button class="help" type="button" aria-label="两站之间最多等待秒数" data-tip="两站之间最多等待秒数">?</button></div><input id="tourRestMaxSec" name="tourRestMaxSec" type="number" min="40" max="86400" required></div>
+        <div class="field"><div class="field-title"><label for="autoAdjustMuteHours">调价冷静(时)</label><button class="help" type="button" aria-label="预算或目标 ROI 调整后的观察时间" data-tip="预算或目标 ROI 调整后的观察时间">?</button></div><input id="autoAdjustMuteHours" name="autoAdjustMuteHours" type="number" min="0" max="48" step=".1" required></div>
+        <div class="field"><div class="field-title"><label for="pageTurnDelaySec">翻页停顿(秒)</label><button class="help" type="button" aria-label="每次翻页后等待页面稳定的秒数" data-tip="每次翻页后等待页面稳定的秒数">?</button></div><input id="pageTurnDelaySec" name="pageTurnDelaySec" type="number" min="4" max="15" required></div>
+      </div>
+      </details>
+      <div class="actions"><button class="primary" type="submit">保存规则</button></div>
+    </section>
+    <section id="notifications" hidden>
+      <h2>本地提醒</h2>
+      <div class="checks"><label><input name="localNotifyEnabled" type="checkbox"> 浏览器系统通知</label>
+      <label><input name="workPopupEnabled" type="checkbox"> 操作窗小弹窗</label></div>
+      <p>提醒仅保留本机；共享屏幕时请留意。</p>
+      <div class="actions"><button type="button" id="testPopup">测试小弹窗</button><button type="submit" class="primary">保存设置</button></div>
+    </section>
+  </form>
+</main>
+</body>
+</html>

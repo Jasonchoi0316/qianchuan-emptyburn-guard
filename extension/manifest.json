@@ -1,33 +1,37 @@
 {
   "manifest_version": 3,
-  "name": "千川空烧监控助手 · 社区版",
-  "version": "2.1.0",
-  "description": "只读监测千川当前可见的零成交空烧；所有数据保留在本机。 仅限个人非商业使用。",
+  "name": "千川空烧监控助手（哨兵）",
+  "version": "2.1.1",
+  "description": "巨量千川零成交消耗预警：自动轮巡、翻页、刷新及本地提醒；不更改投放，不上传数据。仅个人非商业使用。",
   "permissions": [
     "storage",
+    "alarms",
+    "scripting",
+    "tabs",
+    "clipboardWrite",
     "notifications"
   ],
-  "action": {
-    "default_title": "千川空烧监控助手",
-    "default_popup": "popup.html"
-  },
+  "host_permissions": [
+    "https://qianchuan.jinritemai.com/*",
+    "https://compass.jinritemai.com/*",
+    "https://ad.oceanengine.com/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
-  "icons": {
-    "48": "icon.png"
-  },
-  "content_scripts": [
-    {
-      "matches": [
-        "https://qianchuan.jinritemai.com/*"
-      ],
-      "js": [
-        "engine.js",
-        "content.js"
-      ],
-      "run_at": "document_idle"
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "千川空烧监控助手（哨兵）",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
     }
-  ],
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "author": "Jasonchoi0316"
 }

@@ -1,0 +1,21 @@
+
+"use strict";
+const assert=require('node:assert/strict'),g=require('../extension/burn-engine.js');
+const c={...g.defaults,multiDayBurnEnabled:true};
+const now=Date.parse('2026-12-31T10:00:00+08:00');
+const row={key:'id:fixture',cost:90,orders:0,netGmv:0,roi:0};
+const long=g.updateBurnAnchorAndDetect(row,null,c,now,'2026-12-31',false);
+assert.equal(long.burn.burnAmount,90);
+const unknown={...row,orders:null,netGmv:null,roi:null};
+assert.equal(g.updateBurnAnchorAndDetect(unknown,null,c,now,'2026-12-31',false).burn,null);
+const prior=[{ts:now-600000,day:'2026-12-31',plans:{[row.key]:{cost:10,orders:0,netGmv:0,roi:0}}}];
+assert.equal(g.detectShortBurn(row,prior,c,now,'2026-12-31').deltaCost,80);
+prior[0].plans[row.key].orders=null;
+assert.equal(g.detectShortBurn(row,prior,c,now,'2026-12-31'),null);
+const m1=g.updateMultiDayBurn(null,long,'2026-12-31',now,c,false);
+assert.equal(m1.burn,null);
+const m2=g.updateMultiDayBurn(m1.record,{...long,burnAmount:50},'2027-01-01',now+86400000,c,false);
+assert.equal(m2.burn.totalBurn,140);
+assert.equal(g.updateMultiDayBurn(m2.record,long,'2027-01-01',now+86400000,c,true).burn,null);
+assert.equal(g.detectMaterialBurn({cost:500,orders:0,isMain:true,removable:true},row,c),null);
+console.log('PASS long/short, missing prior order, opt-in multi-day, mute reset and main image protection');
