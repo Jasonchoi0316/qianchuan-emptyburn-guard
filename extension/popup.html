@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>千川空烧哨兵</title><link rel="stylesheet" href="popup.css"></head><body><main>
+<header><span class="badge">本机 · 只读</span><h1>空烧挂机哨兵</h1><p>只提醒，不操作广告。</p><p class="credit">作者 Jasonchoi0316 · 仅限个人非商业使用</p><p class="credit">商用授权或升级咨询：qiao316</p></header>
+<section class="status"><div><strong id="state">未开启</strong><p id="hint">开启后从当前数据开始计时。</p></div><button id="toggle" type="button">开启监测</button></section>
+<section class="settings"><h2>空烧提醒条件</h2><label>连续观察时间 <span><input type="number" id="minutes" min="1" max="180" step="1"> 分钟</span></label><label>新增消耗至少 <span>¥ <input type="number" id="amount" min="0.01" max="100000" step="0.01"></span></label><p>观察期间成交数必须始终为 0；任何缺数、表格识别失败、页面切换、数据倒退或超时均不触发预警。</p><button id="save" type="button" class="secondary">保存条件</button></section>
+<section class="tools"><button id="demo" type="button" class="secondary">模拟一条提醒</button><button id="reset" type="button" class="secondary">清空并重新计时</button></section>
+<p id="notice" role="status" aria-live="polite"></p>
+<details><summary>使用与限制</summary><p>打开已登录的千川页面，选择显示计划/素材 ID（可位于名称单元格）、消耗和成交订单数的表格。本扩展不会登录、读取网络接口、自动翻页或点击投放。未知店铺、不可识别表格或数据缺失时不会提醒。后台标签页可能被浏览器限制计时，不能替代人工值守。</p></details>
+</main><script src="engine.js"></script><script src="popup.js"></script></body></html>
+

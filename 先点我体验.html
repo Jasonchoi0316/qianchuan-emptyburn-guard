@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>先点我体验 · 千川空烧挂机哨兵</title>
+<style>
+:root{--ink:#182b2a;--muted:#61716f;--green:#14665a;--soft:#e6f3ee;--paper:#fff;--line:#dce7e2;--alert:#9c411f;--warning:#fff0e5}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f3;color:var(--ink);font:15px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:32px 24px 60px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}small.badge{background:var(--soft);color:var(--green);border-radius:30px;padding:5px 12px;font-weight:700;letter-spacing:.08em}.eyebrow{font-size:12px;font-weight:bold;letter-spacing:.15em;color:var(--green);text-transform:uppercase}.intro{max-width:680px;margin:48px 0 28px}h1{font-size:clamp(30px,5vw,54px);line-height:1.2;margin:12px 0 14px;letter-spacing:-.045em}h2{font-size:22px;margin:0 0 8px}p{margin:0 0 12px}.muted{color:var(--muted)}.panel{background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 28px #25483808;padding:26px;margin-top:18px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px}.controls{padding-right:22px;border-right:1px solid var(--line)}fieldset{padding:0;border:0;margin:0 0 20px}legend,label{font-weight:700}.scenes{display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px}button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fafcfb;color:var(--ink);border-radius:10px;padding:10px 13px;text-align:left}button:hover{border-color:var(--green)}button[aria-pressed=true]{background:var(--soft);border-color:var(--green);font-weight:bold;color:var(--green)}button:focus-visible,input:focus-visible{outline:3px solid #8bc4af;outline-offset:3px}.slider-row{display:flex;justify-content:space-between;margin-top:20px}output{font-weight:bold;color:var(--green)}input[type=range]{width:100%;accent-color:var(--green)}.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.reset{margin-top:22px;background:transparent;display:block;width:100%;text-align:center}.signal{background:var(--soft);border-radius:14px;padding:20px;margin-bottom:18px;color:var(--green)}.signal.alert{background:var(--warning);color:var(--alert)}.signal.unknown{background:#eef0f3;color:#53616d}.signal h3{margin:2px 0 6px;font-size:24px}.signal p{margin:0;font-size:14px}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric{border:1px solid var(--line);border-radius:12px;padding:12px}.metric b{display:block;font-size:31px;font-variant-numeric:tabular-nums;line-height:1.35}.metric span{color:var(--muted);font-size:12px}.chart{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:15px}.chart-head{display:flex;justify-content:space-between;font-size:12px;gap:10px}.chart-area{display:flex;align-items:flex-end;gap:5px;height:106px;border-bottom:1px solid var(--line);margin:14px 0 4px}.bar{flex:1;min-width:2px;background:#b8d9cc;border-radius:4px 4px 0 0}.bar.mark{background:#247d68}.time-axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0 0}.step{background:#f5f8f6;border:1px solid var(--line);padding:17px;border-radius:12px}.num{color:var(--green);font-weight:bold;font-size:12px;letter-spacing:.1em}.step h3{font-size:17px;line-height:1.4;margin:9px 0}.step p{font-size:14px;margin:0}code{background:#e8eeea;border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}footer{margin:25px 0 0;color:var(--muted);font-size:13px}.fine{font-size:12px;margin-top:10px;color:var(--muted)}
+@media(max-width:700px){main{padding:20px 15px 36px}.intro{margin:30px 0}.panel{padding:18px}.grid,.steps{grid-template-columns:1fr}.controls{border:0;border-bottom:1px solid var(--line);padding:0 0 20px}.steps{gap:9px}.metric b{font-size:25px}}
+</style></head>
+<body><main>
+<header><strong>千川空烧挂机哨兵</strong><small class="badge">离线体验 · 非商用</small></header>
+<section class="intro"><div class="eyebrow">自己给自己留个哨兵</div><h1>不用一直盯着屏幕。<br>有空烧，就提醒你。</h1><p class="muted">一个辅助观察千川投放消耗与成交情况的小工具。你仍然决定如何处理计划，它只负责提醒，不会替你暂停投放。</p></section>
+<section class="panel" aria-labelledby="try-title"><h2 id="try-title">亲手试一下</h2><p class="muted">下面完全是合成数据，不连千川，也不读取任何账号。选一个场景，再改改阈值或观察窗口。</p>
+<div class="grid"><div class="controls">
+<fieldset><legend>01 / 选择场景</legend><div class="scenes"><button type="button" data-scene="burn" aria-pressed="true">空烧 · 消耗增加，累计成交始终为 0</button><button type="button" data-scene="orders" aria-pressed="false">已有成交 · 即使没有新增，也不报</button><button type="button" data-scene="missing" aria-pressed="false">数据缺失 · 无法确认订单</button></div></fieldset>
+<div class="slider-row"><label for="window">02 / 观察窗口</label><output id="windowValue" for="window">10 分钟</output></div><input id="window" type="range" min="5" max="60" step="5" value="10"><div class="scale"><span>5 分</span><span>60 分</span></div>
+<div class="slider-row"><label for="threshold">03 / 消耗增量阈值</label><output id="thresholdValue" for="threshold">¥30</output></div><input id="threshold" type="range" min="10" max="100" step="5" value="30"><div class="scale"><span>¥10</span><span>¥100</span></div><button type="button" id="reset" class="reset">恢复默认演示</button>
+</div><div>
+<div id="signal" class="signal" role="status" aria-live="polite"><div class="eyebrow" id="signalTag">演示结果</div><h3 id="headline">空烧提醒</h3><p id="explanation"></p></div>
+<div class="metrics"><div class="metric"><span>窗口内消耗增量</span><b id="spend">¥36</b></div><div class="metric"><span>窗口期间累计成交数</span><b id="orders">0</b></div></div>
+<div class="chart"><div class="chart-head"><strong>累计消耗变化</strong><span class="muted">合成样例 / 每 5 分钟</span></div><div id="chart" class="chart-area" role="img" aria-label="模拟消耗随时间变化"></div><div class="time-axis"><span id="startTime">10 分钟前</span><span>现在</span></div></div>
+<p class="fine">本页假定已连续观察满整个窗口，模拟累计消耗增量和累计成交数如何影响提示。插件默认 10 分钟、30 元，初始监测关闭；未满连续窗口、数据缺失/负值/回退、店铺或页面变化、采样间隔超过 90 秒均不提醒并重置。已有成交不提醒，花费不足时进入下一窗口，已提醒窗口不重复提醒。演示不模拟实时采样中断。模拟阈值不是经营建议，插件的实际规则与配置以插件本身为准。</p>
+</div></div></section>
+<section class="panel"><h2>如何体验浏览器扩展</h2><p class="muted">先解压整个体验包，保留同级的 <code>extension</code> 文件夹。需要 Chromium 内核浏览器。</p>
+<div class="steps"><article class="step"><div class="num">第一步</div><h3>打开扩展管理</h3><p>Chrome 地址栏输入 <code>chrome://extensions</code>；Edge 输入 <code>edge://extensions</code>。</p></article><article class="step"><div class="num">第二步</div><h3>开启开发者模式</h3><p>打开扩展管理页面上的开发者模式，然后选择“加载已解压的扩展程序”。</p></article><article class="step"><div class="num">第三步</div><h3>选中 extension</h3><p>选择本体验包里的 <code>extension</code> 文件夹，加载完成后，从浏览器工具栏打开扩展查看设置。</p></article></div><p class="fine">不想继续体验时，可在扩展管理页关闭或移除扩展。使用前先检查源码与权限，不要把自己的账号信息或店铺数据分享给别人。</p></section>
+<footer>作者：Jasonchoi0316 · 未经作者另行授权，禁止商用<br>商用授权或升级咨询：qiao316<br>源码体验包 · 本页完全离线，无遥测，无外部资源，无账号或实际投放操作。<br>提醒不等于经营结论；最终判断与操作由使用者本人完成。</footer>
+</main>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const windowInput=byId("window"),thresholdInput=byId("threshold"),sceneButtons=[...document.querySelectorAll("[data-scene]")];
+let scenario="burn";
+function evaluateDemo(scene,minutes,threshold){
+ const count=minutes/5,spend=count*18,orders=scene==="missing"?null:scene==="orders"?2:0;
+ if(orders===null)return{spend,orders,kind:"unknown",headline:"数据待确认，不提醒",reason:"订单数据缺失，不能将缺失当成 0 单。等待可信数据后再判断。"};
+ if(orders>0)return{spend,orders,kind:"normal",headline:"未触发空烧提醒",reason:"观察窗口期间已有成交，即使订单数没有继续增长、消耗达到演示阈值，本场景也不提醒。"};
+ if(spend>=threshold)return{spend,orders,kind:"alert",headline:"空烧提醒",reason:"消耗增量达到演示阈值，同时成交数始终为 0。请自行核对实际数据并决定是否处理。"};
+ return{spend,orders,kind:"normal",headline:"继续观察，未达阈值",reason:"目前消耗未达到设定的演示阈值，不触发提醒。"};
+}
+function render(){
+ const minutes=Number(windowInput.value),threshold=Number(thresholdInput.value),r=evaluateDemo(scenario,minutes,threshold);
+ byId("windowValue").textContent=minutes+" 分钟";byId("thresholdValue").textContent="¥"+threshold;
+ byId("signal").className="signal "+r.kind;byId("headline").textContent=r.headline;byId("explanation").textContent=r.reason;
+ byId("spend").textContent="¥"+r.spend;byId("orders").textContent=r.orders===null?"未知":String(r.orders);
+ byId("startTime").textContent=minutes+" 分钟前";
+ const chart=byId("chart");chart.replaceChildren();chart.setAttribute("aria-label",minutes+"分钟内模拟消耗由0元增加到"+r.spend+"元");
+ const n=minutes/5;for(let i=0;i<=n;i++){const bar=document.createElement("div");bar.className="bar"+(i===n?" mark":"");bar.style.height=(i===0?2:i/n*100)+"%";bar.title="¥"+i*18;chart.appendChild(bar);}
+ for(const b of sceneButtons)b.setAttribute("aria-pressed",String(b.dataset.scene===scenario));
+}
+for(const b of sceneButtons)b.addEventListener("click",()=>{scenario=b.dataset.scene;render();});
+windowInput.addEventListener("input",render);thresholdInput.addEventListener("input",render);
+byId("reset").addEventListener("click",()=>{scenario="burn";windowInput.value="10";thresholdInput.value="30";render();});
+render();
+</script></body></html>
+
+
+
