@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "千川空烧挂机哨兵 · 社区版",
+  "name": "千川空烧监控助手 · 社区版",
   "version": "2.1.0",
   "description": "只读监测千川当前可见的零成交空烧；所有数据保留在本机。 仅限个人非商业使用。",
   "permissions": [
@@ -8,7 +8,7 @@
     "notifications"
   ],
   "action": {
-    "default_title": "千川空烧挂机哨兵",
+    "default_title": "千川空烧监控助手",
     "default_popup": "popup.html"
   },
   "background": {

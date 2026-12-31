@@ -1,4 +1,4 @@
-/* 千川空烧挂机哨兵社区版：独立、纯数据规则。 */
+/* 千川空烧监控助手社区版：独立、纯数据规则。 */
 (function (root) {
   "use strict";
   const DEFAULTS = {enabled:false, minutes:10, amount:30};
